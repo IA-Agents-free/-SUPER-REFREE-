@@ -6,6 +6,7 @@ on:
       - "website/**"
       - "mobile/**"
       - "backend/**"
+      - "scripts/**"
       - "package.json"
       - ".github/workflows/**"
   pull_request:
@@ -24,6 +25,16 @@ jobs:
           node-version: 22
       - name: Tester la logique des téléchargements
         run: npm test
+      - name: Vérifier la génération du site Pages
+        env:
+          QUIZ_API_URL: https://quiz-api.example.com
+        run: |
+          npm run build:pages
+          test -s dist-pages/index.html
+          test -s dist-pages/website/animation.html
+          test -s dist-pages/website/quiz.html
+          test ! -e dist-pages/backend
+          grep -q 'https://quiz-api.example.com' dist-pages/website/animation-config.js
       - name: Vérifier les configurations JSON et ressources
         run: |
           node -e "JSON.parse(require('node:fs').readFileSync('mobile/app.json', 'utf8')); JSON.parse(require('node:fs').readFileSync('mobile/eas.json', 'utf8'));"

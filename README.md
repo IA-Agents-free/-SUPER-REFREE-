@@ -20,12 +20,36 @@ Le dépôt contenait déjà un jeu à la racine (`index.html`, `game.js`, `style
 │   ├── assets/              Visuels du site
 │   ├── config.js            URLs de distribution (vides par défaut)
 │   └── config.example.js    Exemple avec URLs fictives à remplacer
+├── backend/                 Serveur privé Briefly ANIMATION et quiz
+│   ├── quiz-server.mjs       API, bot Discord, panel admin et stockage
+│   └── quiz.mjs              Génération des codes et validation des scores
 └── package.json             Commandes racine
 ```
 
 Le logo fourni est utilisé comme icône, visuel de démarrage et image de secours. L’animation MP4 est utilisée sur le site et dans l’app ; l’image fixe la remplace en cas d’erreur de lecture ou si l’utilisateur préfère réduire les animations. Les originaux et leurs copies de distribution sont sous `assets/`, `mobile/assets/` et `website/assets/`.
 
 Le spécimen fourni est une image, pas une police installable : le projet utilise les polices système (Avenir Next si disponible, puis les polices de repli). Pour reproduire exactement la typographie, il faudra fournir un fichier `.ttf` ou `.otf` avec les droits d’utilisation appropriés.
+
+## Briefly ANIMATION — quiz d’actualité Discord
+
+Le quiz est un service Node séparé du site statique Briefly : il fournit l’API et le bot Discord. GitHub Pages publie les pages du panel, du joueur et du podium sous `/website/`; le navigateur appelle l’API hébergée séparément. Pour le lancer localement :
+
+```sh
+npm install
+npm run start:quiz
+```
+
+Ouvrez `http://localhost:8000/`. À la première visite, entrez le code de bootstrap à usage unique affiché dans le terminal au démarrage, le token du bot Discord, une clé API OpenAI et un mot de passe admin d’au moins 12 caractères. Gardez les journaux de démarrage privés : le code de bootstrap autorise la première configuration. Le panel liste les serveurs, salons texte et rôles accessibles au bot. Choisissez un salon pour les inscriptions, les règles, le lien du quiz et le podium, puis le rôle à donner aux joueurs. Vérifiez le nom du serveur dans le panneau avant d’enregistrer la configuration.
+
+Le compte bot doit être invité sur le serveur avec les permissions **Voir les salons**, **Envoyer des messages**, **Lire l’historique des messages**, **Intégrer des liens** et **Gérer les rôles**. Placez le rôle du bot au-dessus du rôle quiz dans la hiérarchie Discord. Aucun intent privilégié n’est nécessaire. Activez aussi les messages privés entre membres et le bot pour la remise des codes ; les joueurs qui bloquent leurs MP seront signalés dans le panel après le lancement.
+
+Parcours admin : ouvrez les inscriptions, fermez-les (le bouton du message Discord est désactivé), lancez le quiz, puis terminez-le pour publier le podium. Le lancement génère cinq questions en français sur l’actualité de la veille en heure de Paris via l’API OpenAI Responses et son outil de recherche Web. La clé doit être autorisée à utiliser le modèle `gpt-4.1-mini`, l’outil `web_search` et la facturation API correspondante. Le navigateur ne reçoit jamais les réponses correctes : elles sont conservées sur le serveur et le score est calculé à la soumission.
+
+GitHub Pages sert les fichiers statiques, mais pas le bot, l’API ni les secrets. Déployez le serveur Node sur un hôte séparé accessible en HTTPS, derrière un proxy TLS, avec `HOST=0.0.0.0`, `NODE_ENV=production`, `WEB_ORIGINS=https://claudeinfinity67-eng.github.io`, et le port `PORT` fourni par cet hôte. Montez un disque persistant et définissez `QUIZ_DATA_DIR` sur son chemin. Gardez le processus et ses données sur ce même hôte ; plusieurs instances en parallèle ne sont pas prises en charge. Le serveur requiert Node.js 20 ou ultérieur. N’exposez jamais le port Node en HTTP public sans HTTPS.
+
+Les secrets saisis dans le formulaire initial sont stockés côté serveur dans `QUIZ_DATA_DIR/secrets.json` (droits de fichier `0600`) ; les réglages et l’état du quiz y sont également enregistrés avec des droits privés. Le dossier de données est exclu de Git. Ne mettez pas le token Discord ni la clé OpenAI dans GitHub Pages, un fichier du dépôt, un artefact Pages, une variable Actions ou du JavaScript. Les pages Pages contiennent seulement l’URL publique de l’API. Les sessions admin expirent après huit heures et les tentatives de connexion sont limitées. Les résultats restent sur le serveur pour assurer le podium ; définissez une durée de conservation et supprimez `quiz-state.json` lorsque ces résultats ne sont plus nécessaires.
+
+Le service dépend d’un bot et d’une application API OpenAI créés par l’administrateur. GitHub Pages ne peut pas exécuter ce backend. Les appels API cross-origin sont limités à `WEB_ORIGINS`; les sessions admin utilisent un jeton temporaire gardé dans le stockage de session du navigateur.
 
 ## Prérequis
 
@@ -139,7 +163,17 @@ Pour remplacer les visuels, conservez leurs noms ou mettez à jour les référen
 
 ## GitHub Pages et Release Android
 
-Le dépôt GitHub configuré sert déjà le jeu « Super Referee » depuis la racine de Pages (`main:/`). Pour ne pas remplacer ce site, Briefly est placé sous `website/` et sera accessible à l’adresse `https://claudeinfinity67-eng.github.io/-SUPER-REFREE-/website/` après fusion des changements dans `main`. Aucun workflow Pages ne remplace le contenu existant à la racine.
+Le workflow `.github/workflows/pages.yml` conserve le jeu « Super Referee » à la racine et publie le quiz sous `/website/`. Après avoir déployé le serveur API HTTPS, configurez le dépôt comme suit :
+
+Pour une liste détaillée à cocher, avec les écrans exacts, les valeurs à saisir et un essai de bout en bout, suivez le [guide de mise en ligne Briefly ANIMATION](docs/MISE-EN-LIGNE-BRIEFLY-ANIMATION.md).
+
+1. Dans **Settings → Secrets and variables → Actions → Variables**, ajoutez la variable de dépôt `QUIZ_API_URL`, par exemple `https://briefly-api.example.com` (origine HTTPS uniquement, sans chemin). Ce n’est pas un secret ; c’est l’adresse publique de l’API.
+2. Dans **Settings → Pages → Build and deployment**, choisissez **GitHub Actions** comme source.
+3. Dans les variables d’environnement de l’hébergeur Node, ajoutez `WEB_ORIGINS=https://claudeinfinity67-eng.github.io`, `HOST=0.0.0.0`, `NODE_ENV=production`, `QUIZ_DATA_DIR=<chemin du disque persistant>` et le `PORT` requis par l’hébergeur. `WEB_ORIGINS` est une origine seule, sans `/repo/website`. Si vous configurez un domaine personnalisé pour Pages, utilisez son origine à la place.
+4. Fusionnez/poussez le workflow et le site sur `main`, puis vérifiez l’exécution **Publish GitHub Pages**. L’adresse du panel sera `https://claudeinfinity67-eng.github.io/-SUPER-REFREE-/website/animation.html` et celle du quiz sera construite automatiquement sous `/website/quiz.html`.
+5. Ouvrez le panel publié. Dans la première configuration, utilisez le code imprimé dans les journaux de démarrage du serveur Node, le token du bot, la clé OpenAI, puis choisissez les salons et le rôle. Dans « Adresse publique du site du quiz », gardez l’URL Pages `https://claudeinfinity67-eng.github.io/-SUPER-REFREE-/website` (sans slash final). Après l’installation initiale, gardez le mot de passe admin ; les secrets restent sur le disque du backend.
+
+Le build Pages échoue volontairement avec un message clair si `QUIZ_API_URL` n’est pas configurée. Le workflow publie aussi l’API URL dans `website/animation-config.js` généré dans l’artefact : cette valeur est publique et ne doit contenir aucune clé. Vérifiez que le disque persistant de l’hébergeur reste monté après les redéploiements.
 
 Les workflows se trouvent dans `.github/workflows/` :
 
