@@ -17,7 +17,7 @@ Le projet a **deux parties** :
 - [ ] Un compte Discord Developer Portal pour créer l’application du bot.
 - [ ] Une clé API OpenAI autorisée à utiliser le modèle `gpt-4.1-mini`, la recherche Web et la facturation API.
 - [ ] Un hébergeur Node.js (Node 20 ou plus récent), avec **disque persistant**, qui fournit une URL HTTPS publique.
-- [ ] L’accès administrateur au dépôt GitHub `claudeinfinity67-eng/-SUPER-REFREE-`.
+- [ ] L’accès au fork `IA-Agents-free/-SUPER-REFREE-`.
 
 Le fournisseur d’hébergement du backend n’est pas encore choisi ni configuré. Choisissez un service qui garde les fichiers d’un volume persistant entre deux redémarrages et déploiements. Ne choisissez pas une offre « serverless » ou un disque temporaire pour cette version du serveur.
 
@@ -49,7 +49,7 @@ Dans le panneau de votre hébergeur Node :
    |---|---|
    | `HOST` | `0.0.0.0` |
    | `NODE_ENV` | `production` |
-   | `WEB_ORIGINS` | `https://claudeinfinity67-eng.github.io` |
+   | `WEB_ORIGINS` | `https://ia-agents-free.github.io` |
    | `QUIZ_DATA_DIR` | Le chemin du volume persistant monté par l’hébergeur |
    | `PORT` | La valeur de port fournie par l’hébergeur, s’il en exige une |
 
@@ -76,16 +76,16 @@ Dans le dépôt GitHub :
 
 3. Ouvrez **Settings → Pages → Build and deployment**.
 4. Choisissez **GitHub Actions** comme source.
-5. Fusionnez les changements sur `main` (ou lancez le workflow manuellement après leur fusion) et ouvrez **Actions → Publish GitHub Pages**. Vérifiez que ses étapes de build et de déploiement sont vertes.
+5. Publiez depuis la branche **`claudeinfinity67-eng-briefly-animation-quiz`** (la version qui contient Briefly seul), puis ouvrez **Actions → Publish GitHub Pages**. Vérifiez que ses étapes de build et de déploiement sont vertes.
 
-Le workflow publie le jeu existant à la racine et ajoute Briefly ANIMATION sous `/website/`. Il injecte `QUIZ_API_URL` dans le fichier de configuration construit ; cette adresse est publique et **ne doit donc contenir aucun secret**.
+Le workflow publie le site Briefly directement à la racine Pages. Il injecte `QUIZ_API_URL` dans le fichier de configuration construit ; cette adresse est publique et **ne doit donc contenir aucun secret**.
 
 ## Étape 4 — Configurer le bot dans le panel
 
 Ouvrez :
 
 ```text
-https://claudeinfinity67-eng.github.io/-SUPER-REFREE-/website/animation.html
+https://ia-agents-free.github.io/-SUPER-REFREE-/animation.html
 ```
 
 Au premier écran, saisissez :
@@ -98,7 +98,7 @@ Au premier écran, saisissez :
 Ensuite, sélectionnez le serveur Discord, puis les quatre salons (inscriptions, règles, lien du quiz, podium) et le rôle à donner aux joueurs. Pour **Adresse publique du site du quiz**, saisissez :
 
 ```text
-https://claudeinfinity67-eng.github.io/-SUPER-REFREE-/website
+https://ia-agents-free.github.io/-SUPER-REFREE-
 ```
 
 Ne mettez pas de slash final. Enregistrez, puis gardez le mot de passe admin en lieu sûr. Les connexions ultérieures se font avec ce mot de passe.
@@ -132,10 +132,10 @@ Si l’inscription ou les messages échouent, vérifiez les permissions du salon
 
 ## Repères utiles
 
-- Panel : `/website/animation.html`
-- Jeu d’origine : `/`
-- Page joueur envoyée par le bot : `/website/quiz.html`
-- Podium envoyé par le panel : `/website/podium.html`
+- Site Briefly : `/`
+- Panel : `/animation.html`
+- Page joueur envoyée par le bot : `/quiz.html`
+- Podium envoyé par le panel : `/podium.html`
 - Variables GitHub Pages : **Settings → Secrets and variables → Actions → Variables**
 - Source Pages : **Settings → Pages → Build and deployment → GitHub Actions**
 - Fichier du workflow Pages : `.github/workflows/pages.yml`

@@ -3,15 +3,17 @@ name: Publish GitHub Pages
 on:
   push:
     branches:
-      - main
+      - claudeinfinity67-eng-briefly-animation-quiz
     paths:
       - "assets/**"
-      - "index.html"
-      - "game.js"
-      - "skinned-referees.js"
-      - "style.css"
-      - "website/**"
+      - "*.html"
+      - "*.css"
+      - "*.js"
+      - "tests/**"
       - "scripts/build-pages.mjs"
+      - "backend/**"
+      - "docs/**"
+      - "mobile/**"
       - "package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

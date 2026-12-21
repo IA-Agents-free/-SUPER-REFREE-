@@ -22,14 +22,27 @@ if (parsedApiUrl.protocol !== "https:" || parsedApiUrl.pathname !== "/" || parse
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
-for (const file of ["index.html", "style.css", "game.js", "skinned-referees.js"]) {
+for (const file of [
+  "index.html",
+  "styles.css",
+  "downloads.js",
+  "config.js",
+  "config.example.js",
+  "animation.html",
+  "animation.css",
+  "animation.js",
+  "animation-config.js",
+  "quiz.html",
+  "player.js",
+  "podium.html",
+  "podium.js",
+]) {
   await cp(path.join(root, file), path.join(output, file));
 }
 await cp(path.join(root, "assets"), path.join(output, "assets"), { recursive: true });
-await cp(path.join(root, "website"), path.join(output, "website"), { recursive: true });
 
 const config = `window.BRIEFLY_ANIMATION_CONFIG = ${JSON.stringify({ apiBaseUrl: parsedApiUrl.origin })};\n`;
-await writeFile(path.join(output, "website", "animation-config.js"), config);
+await writeFile(path.join(output, "animation-config.js"), config);
 
 await writeFile(
   path.join(output, "404.html"),

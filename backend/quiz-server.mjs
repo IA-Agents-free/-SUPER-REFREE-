@@ -24,7 +24,7 @@ import {
 
 const scrypt = promisify(scryptCallback);
 const root = path.dirname(fileURLToPath(import.meta.url));
-const websiteRoot = path.resolve(root, "../website");
+const websiteRoot = path.resolve(root, "..");
 const dataRoot = path.resolve(process.env.QUIZ_DATA_DIR || path.join(root, "data"));
 const secretsPath = path.join(dataRoot, "secrets.json");
 const settingsPath = path.join(dataRoot, "settings.json");
